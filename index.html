@@ -238,6 +238,7 @@ $('#f').addEventListener('submit', async ev => {
   ev.preventDefault();
   const q = $('#q').value.trim();
   if (!q || busy) return;
+  gc('pytanie: ' + q.toLowerCase().replace(/\s+/g, ' ').slice(0, 80), q.slice(0, 80));
   busy = true; $('#go').disabled = true; $('#status').innerHTML = '<span class="dots">Szukam w rozmowach</span>';
   const box = $('#answer'); box.innerHTML = ''; $('#heard').hidden = true; $('#ex').hidden = true; $('#exh').hidden = true;
   try {
@@ -330,8 +331,11 @@ function moreForCat(c) {
   if (L.length) more(L, 'Więcej rozmów z tego tematu'); else moreDefault();
 }
 
+function gc(path, title) { try { if (window.goatcounter && goatcounter.count) goatcounter.count({path: path, title: title || path, event: true}); } catch (e) {} }
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href*="youtu"]'); if (!a) return; const m = a.href.match(/(?:v=|youtu\.be\/)([\w-]{11})/); gc('yt: ' + (m ? m[1] : 'kanal'), (EPS[m && m[1]] || {}).title || a.href); });
 function show(id) {
   const H = {ask: 'zapytaj', map: 'mapa', eps: 'odcinki'};
+  if (id !== 'ask') gc('zakladka: ' + H[id]);
   $('#more').hidden = id === 'eps';
   if (id === 'map') moreForCat(cat); else if (id === 'ask' && !$('#answer').innerHTML) moreDefault();
   for (const t of ['ask', 'map', 'eps']) { $('#t-' + t).setAttribute('aria-selected', t === id); $('#p-' + t).hidden = t !== id; }
@@ -361,5 +365,6 @@ if (HQ.length) heard(); else $('#heard').hidden = true;
 loadChunks().catch(() => {});
 }
 </script>
+<script data-goatcounter="https://wogniupytan.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
