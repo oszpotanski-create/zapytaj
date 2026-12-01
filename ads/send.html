@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Wysyłam grafikę</title></head><body style="font:16px system-ui;background:#120c0c;color:#fff">Przekazuję grafikę...
+<script>
+(async()=>{const n=new URLSearchParams(location.search).get('n')||'ogolna';
+ const buf=await fetch('reklama_'+n+'.png').then(r=>r.arrayBuffer());
+ if(window.opener){window.opener.postMessage({wog:1,name:n,buf},'https://www.facebook.com',[buf]);document.body.textContent='Gotowe';setTimeout(()=>window.close(),800);}
+ else document.body.textContent='Brak okna Facebooka';})();
+</script></body></html>
