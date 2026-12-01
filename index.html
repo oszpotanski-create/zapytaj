@@ -192,7 +192,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60; return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(s).padStart(2,'0'); };
 const yt = (v, t) => 'https://www.youtube.com/watch?v=' + encodeURIComponent(v) + '&t=' + Math.max(0, Math.floor(t)) + 's';
-const STOP = new Set('jest jestem jesteś mam masz może mogę czy jak jaki jakie jaka gdzie kiedy który która które oraz albo przez przy dla pod nad bez tego taki tylko jeszcze bardzo mnie mój moja moje sobie będzie było była żeby jeżeli jeśli tutaj tam holandii holandia polsce polska polak polaków chce chcę nas nam ich jego jej się gdy już ale mają mieć być robić muszę musi trzeba można wtedy teraz potem czyli więc'.split(' '));
+const STOP = new Set('dużo mało trochę zawsze nigdy teraz można trzeba muszę chcę chciałbym chciałabym wiem wiesz zrobić robić jest jestem jesteś mam masz może mogę czy jak jaki jakie jaka gdzie kiedy który która które oraz albo przez przy dla pod nad bez tego taki tylko jeszcze bardzo mnie mój moja moje sobie będzie było była żeby jeżeli jeśli tutaj tam holandii holandia polsce polska polak polaków chce chcę nas nam ich jego jej się gdy już ale mają mieć być robić muszę musi trzeba można wtedy teraz potem czyli więc'.split(' '));
 const stems = s => s.toLowerCase().replace(/[^a-ząćęłńóśźż0-9 ]+/g,' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, 5));
 
 function clipHTML(v, t, line1, line2) {
@@ -213,8 +213,9 @@ function search(q, n) {
   const qs = [...new Set(stems(q))];
   if (!qs.length || !CH) return [];
   const out = [];
-  for (const c of CH) { let sc = 0; for (const w of qs) if (c.s.has(w)) sc += IDF(w); if (sc) out.push([sc, c]); }
-  for (const f of FR) { const s = new Set(stems(f.q + ' ' + f.x + ' ' + f.s)); let sc = 0; for (const w of qs) if (s.has(w)) sc += 1.4 * IDF(w); if (sc) out.push([sc, {v: f.vid, t: f.t, x: f.x + ' ' + f.q, frag: f}]); }
+  const cov = k => Math.pow(k / qs.length, 1.5);
+  for (const c of CH) { let sc = 0, k = 0; for (const w of qs) if (c.s.has(w)) { sc += IDF(w); k++; } if (sc) out.push([sc * cov(k), c]); }
+  for (const f of FR) { const s = new Set(stems(f.q + ' ' + f.x + ' ' + f.s)), head = new Set(stems(f.s + ' ' + f.c)); let sc = 0, k = 0; for (const w of qs) if (s.has(w)) { sc += 1.4 * IDF(w) * (head.has(w) ? 1.8 : 1); k++; } if (sc) out.push([sc * cov(k), {v: f.vid, t: f.t, x: f.x + ' ' + f.q, frag: f}]); }
   out.sort((a, b) => b[0] - a[0]);
   const seen = new Set(), res = [];
   for (const [, c] of out) { const k = c.v + ':' + Math.round(c.t / 60); if (seen.has(k)) continue; seen.add(k); res.push(c); if (res.length >= n) break; }
@@ -346,6 +347,7 @@ $('#t-map').addEventListener('click', () => show('map'));
 $('#t-eps').addEventListener('click', () => show('eps'));
 const fromHash = () => show(location.hash === '#mapa' ? 'map' : location.hash === '#odcinki' ? 'eps' : 'ask');
 addEventListener('hashchange', fromHash); fromHash();
+try { const pq = new URLSearchParams(location.search).get('q'); if (pq) { show('ask'); $('#q').value = pq.slice(0, 200); setTimeout(() => $('#f').requestSubmit(), 300); } } catch (e) {}
 
 const mins = ELIST.reduce((a, e) => { const p = String(e[3]).split(':').map(Number); return a + (p.length === 3 ? p[0] * 60 + p[1] : p[0]); }, 0);
 $('#stats').innerHTML = [[ELIST.length, 'rozmów na kanale'], [Math.round(mins / 60), 'godzin nagrań'], [FR.length, 'fragmentów z dokładną minutą']].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join('');
