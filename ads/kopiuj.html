@@ -1,0 +1,10 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Grafiki do postów</title>
+<style>body{font:16px system-ui;margin:16px;background:#120c0c;color:#f3ecea}button{display:block;width:100%;max-width:420px;margin:10px 0;padding:16px;font:600 18px system-ui;border:0;border-radius:12px;background:#b81d1d;color:#fff;cursor:pointer}#s{margin-top:12px;color:#ffd2c6}</style></head><body>
+<h1>Kopiuj grafikę</h1>
+<div id="b"></div><p id="s"></p>
+<script>
+const N=['ogolna','box3','czynsz','wypadek','umowa'];
+document.getElementById('b').innerHTML=N.map(n=>`<button id="k-${n}" data-n="${n}">Kopiuj: ${n}</button>`).join('');
+document.getElementById('b').addEventListener('click',async e=>{const n=e.target.dataset.n;if(!n)return;
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':fetch('reklama_'+n+'.png').then(r=>r.blob())})]);document.getElementById('s').textContent='Skopiowano: '+n;}catch(err){document.getElementById('s').textContent='Błąd: '+err;}});
+</script></body></html>
